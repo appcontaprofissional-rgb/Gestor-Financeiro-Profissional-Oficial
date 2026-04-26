@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor ProFinance | Inteligência Patrimonial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 1.5rem; }
+        .btn-gradient { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); transition: all 0.3s ease; }
+        .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4); }
+        .mp-blue { background-color: #009EE3; transition: all 0.3s ease; }
+        .mp-blue:hover { background-color: #007EB5; transform: translateY(-2px); box-shadow: 0 8px 12px -3px rgba(0, 158, 227, 0.3); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <div>
+                <h1 class="text-3xl font-extrabold text-slate-800">Gestor <span class="text-indigo-600">ProFinance</span></h1>
+                <p class="text-slate-500 font-medium italic">Gestão de Contas, Ativos e Consórcios</p>
+            </div>
+            <div id="currentDate" class="text-sm font-bold text-indigo-600 bg-indigo-50 px-5 py-2 rounded-full border border-indigo-100 uppercase tracking-widest"></div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="glass-card p-6 shadow-sm border-l-4 border-emerald-500">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-slate-500 text-xs font-bold uppercase">Entradas</span>
+                    <i data-lucide="trending-up" class="text-emerald-500 w-5 h-5"></i>
+                </div>
+                <h2 id="incDisplay" class="text-2xl font-bold text-slate-800">R$ 0,00</h2>
+            </div>
+
+            <div class="glass-card p-6 shadow-sm border-l-4 border-rose-500">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-slate-500 text-xs font-bold uppercase">Saídas</span>
+                    <i data-lucide="trending-down" class="text-rose-500 w-5 h-5"></i>
+                </div>
+                <h2 id="expDisplay" class="text-2xl font-bold text-slate-800">R$ 0,00</h2>
+            </div>
+
+            <div class="glass-card p-6 shadow-sm border-l-4 border-indigo-500">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-slate-500 text-xs font-bold uppercase">Total Investido</span>
+                    <i data-lucide="gem" class="text-indigo-500 w-5 h-5"></i>
+                </div>
+                <h2 id="totalInvDisplay" class="text-2xl font-bold text-slate-800">R$ 0,00</h2>
+            </div>
+
+            <div class="btn-gradient p-6 rounded-[1.5rem] shadow-lg text-white">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="opacity-80 text-xs font-bold uppercase">Saldo em Caixa</span>
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+                <h2 id="totalDisplay" class="text-2xl font-bold">R$ 0,00</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="glass-card p-4 flex items-center gap-4 bg-blue-50/50">
+                <div class="bg-blue-500 p-2 rounded-xl text-white shadow-sm"><i data-lucide="piggy-bank" class="w-5 h-5"></i></div>
+                <div><p class="text-[10px] font-bold text-slate-400 uppercase">Poupança</p><p id="poupDisplay" class="font-bold text-slate-700">R$ 0,00</p></div>
+            </div>
+            <div class="glass-card p-4 flex items-center gap-4 bg-purple-50/50">
+                <div class="bg-purple-500 p-2 rounded-xl text-white shadow-sm"><i data-lucide="landmark" class="w-5 h-5"></i></div>
+                <div><p class="text-[10px] font-bold text-slate-400 uppercase">Consórcios</p><p id="consDisplay" class="font-bold text-slate-700">R$ 0,00</p></div>
+            </div>
+            <div class="glass-card p-4 flex items-center gap-4 bg-amber-50/50">
+                <div class="bg-amber-500 p-2 rounded-xl text-white shadow-sm"><i data-lucide="line-chart" class="w-5 h-5"></i></div>
+                <div><p class="text-[10px] font-bold text-slate-400 uppercase">Ativos (Bolsa)</p><p id="ativosDisplay" class="font-bold text-slate-700">R$ 0,00</p></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-4 space-y-6">
+                <div class="glass-card p-6 shadow-sm">
+                    <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="text-indigo-600"></i> Lançamento
+                    </h3>
+                    <form id="financeForm" class="space-y-4">
+                        <input type="text" id="desc" placeholder="Ex: Salário, Ações, Parcela Consórcio" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" required>
+                        <input type="number" step="0.01" id="amount" placeholder="Valor (R$)" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" required>
+                        <select id="type" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer appearance-none">
+                            <optgroup label="Fluxo Mensal">
+                                <option value="income">Entrada (Receita)</option>
+                                <option value="expense">Saída (Gasto)</option>
+                                <option value="yield">Rendimento (Dividendos)</option>
+                            </optgroup>
+                            <optgroup label="Investimentos (Patrimônio)">
+                                <option value="poupanca">Poupança</option>
+                                <option value="consorcio">Consórcio</option>
+                                <option value="ativos">Ativos / Bolsa</option>
+                            </optgroup>
+                        </select>
+                        <button type="submit" class="w-full btn-gradient text-white font-bold py-4 rounded-2xl shadow-md">
+                            Adicionar ao ProFinance
+                        </button>
+                    </form>
+                </div>
+
+                <div class="p-6 glass-card border-dashed border-2 border-indigo-200 bg-indigo-50/20 text-center">
+                    <div class="flex flex-col items-center gap-3">
+                        <div class="bg-white p-2 rounded-full shadow-sm">
+                            <i data-lucide="heart" class="text-rose-500 fill-rose-500 w-5 h-5"></i>
+                        </div>
+                        <h4 class="text-sm font-bold text-slate-800 tracking-tight">Apoie o ProFinance</h4>
+                        <p class="text-[11px] text-slate-500 px-4 leading-relaxed">Contribua com nosso projeto gratuito clicando abaixo.</p>
+                        <a href="https://mpago.la/1brzW7Z" target="_blank" 
+                           class="w-full inline-flex items-center justify-center gap-2 mp-blue text-white font-bold py-3.5 px-6 rounded-2xl shadow-md">
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                            Apoiar via Mercado Pago
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8">
+                <div class="glass-card p-6 shadow-sm h-full flex flex-col">
+                    <div class="flex justify-between items-center mb-6 px-2">
+                        <h3 class="text-lg font-bold text-slate-700">Fluxo Consolidado</h3>
+                        <button onclick="clearAll()" class="text-[10px] font-bold text-rose-400 hover:text-rose-600 transition-all uppercase tracking-widest">Limpar Base</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="text-slate-400 text-[10px] uppercase tracking-widest border-b border-slate-50">
+                                <tr>
+                                    <th class="pb-4 px-2">Tipo</th>
+                                    <th class="pb-4 px-2">Descrição</th>
+                                    <th class="pb-4 text-right px-2">Valor</th>
+                                    <th class="pb-4 text-center">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionList" class="divide-y divide-slate-50">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('financeForm');
+        const list = document.getElementById('transactionList');
+        let transactions = JSON.parse(localStorage.getItem('profinance_final_v1')) || [];
+
+        const uiMap = {
+            income: { label: 'Entrada', color: 'text-emerald-500', bg: 'bg-emerald-50', icon: 'arrow-up-circle' },
+            expense: { label: 'Gasto', color: 'text-rose-500', bg: 'bg-rose-50', icon: 'arrow-down-circle' },
+            yield: { label: 'Rend.', color: 'text-cyan-500', bg: 'bg-cyan-50', icon: 'coins' },
+            poupanca: { label: 'Poup.', color: 'text-blue-500', bg: 'bg-blue-50', icon: 'piggy-bank' },
+            consorcio: { label: 'Consórc.', color: 'text-purple-500', bg: 'bg-purple-50', icon: 'landmark' },
+            ativos: { label: 'Ativo', color: 'text-amber-500', bg: 'bg-amber-50', icon: 'line-chart' }
+        };
+
+        function updateUI() {
+            let data = { income: 0, expense: 0, yield: 0, poupanca: 0, consorcio: 0, ativos: 0 };
+            transactions.forEach(t => data[t.type] += t.amount);
+
+            const totalInv = data.poupanca + data.consorcio + data.ativos;
+            const saldoFinal = (data.income + data.yield) - (data.expense + totalInv);
+
+            document.getElementById('incDisplay').innerText = (data.income + data.yield).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('expDisplay').innerText = data.expense.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('totalInvDisplay').innerText = totalInv.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('totalDisplay').innerText = saldoFinal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            document.getElementById('poupDisplay').innerText = data.poupanca.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('consDisplay').innerText = data.consorcio.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('ativosDisplay').innerText = data.ativos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            renderList();
+            localStorage.setItem('profinance_final_v1', JSON.stringify(transactions));
+        }
+
+        function renderList() {
+            list.innerHTML = '';
+            transactions.slice().reverse().forEach((t, i) => {
+                const idx = transactions.length - 1 - i;
+                const config = uiMap[t.type];
+                const row = document.createElement('tr');
+                row.className = "hover:bg-slate-50/50 transition-colors group";
+                row.innerHTML = `
+                    <td class="py-4 px-2">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9px] font-bold uppercase ${config.bg} ${config.color}">
+                            <i data-lucide="${config.icon}" class="w-3 h-3"></i> ${config.label}
+                        </span>
+                    </td>
+                    <td class="py-4 px-2 text-sm font-semibold text-slate-700">${t.desc}</td>
+                    <td class="py-4 px-2 text-right font-bold ${config.color}">R$ ${t.amount.toLocaleString('pt-BR')}</td>
+                    <td class="py-4 text-center">
+                        <button onclick="remove(${idx})" class="text-slate-300 hover:text-rose-500 transition-all">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                list.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            transactions.push({
+                desc: document.getElementById('desc').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                type: document.getElementById('type').value
+            });
+            form.reset();
+            updateUI();
+        });
+
+        function remove(i) {
+            transactions.splice(i, 1);
+            updateUI();
+        }
+
+        function clearAll() {
+            if(confirm("Deseja apagar permanentemente todos os registros?")) {
+                transactions = [];
+                updateUI();
+            }
+        }
+
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+        updateUI();
+    </script>
+</body>
+</html>
